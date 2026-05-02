@@ -1,0 +1,175 @@
+<section class="catalog">
+  <div class="catalog__toolbar">
+    <label class="catalog__search-wrap">
+      <span class="visually-hidden">Search films</span>
+      <input
+        appAutofocus
+        type="search"
+        class="catalog__search"
+        placeholder="Search by title or genre..."
+        [value]="searchQuery()"
+        (input)="onSearchChange($event)"
+        autocomplete="off"
+        aria-label="Search films by title or genre"
+      />
+    </label>
+    <div class="catalog__sort-group" role="group" aria-label="Sort and filter films">
+      <label class="catalog__sort">
+        <span class="catalog__sort-label">Genre</span>
+        <select
+          class="catalog__select"
+          [value]="genreFilter()"
+          (change)="onGenreChange($event)"
+          aria-label="Filter by genre"
+        >
+          <option value="">All genres</option>
+          @for (g of genreOptions(); track g) {
+            <option [value]="g">{{ g }}</option>
+          }
+        </select>
+      </label>
+      <label class="catalog__sort">
+        <span class="catalog__sort-label">Decade</span>
+        <select
+          class="catalog__select"
+          [value]="decadeFilter()"
+          (change)="onDecadeChange($event)"
+          aria-label="Filter by decade"
+        >
+          <option value="">All decades</option>
+          @for (d of decadeOptions(); track d) {
+            <option [value]="d">{{ d }}</option>
+          }
+        </select>
+      </label>
+      <label class="catalog__sort">
+        <span class="catalog__sort-label">Sort by</span>
+        <select
+          class="catalog__select"
+          [value]="sortKey()"
+          (change)="onSortKeyChange($event)"
+          aria-label="Sort by field"
+        >
+          <option value="title">Title</option>
+          <option value="year">Year</option>
+          <option value="rating">Rating</option>
+        </select>
+      </label>
+      <label class="catalog__sort">
+        <span class="catalog__sort-label">Order</span>
+        <select
+          class="catalog__select"
+          [value]="sortDir()"
+          (change)="onSortDirChange($event)"
+          aria-label="Sort direction"
+        >
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+        </select>
+      </label>
+      @if (hasActiveFilters()) {
+        <button
+          type="button"
+          class="catalog__clear"
+          (click)="onClearFilters()"
+          aria-label="Clear search, genre filter, and reset sort to defaults"
+        >
+          Clear all
+        </button>
+      }
+      <button
+        type="button"
+        class="catalog__random"
+        (click)="onRandomFilm()"
+        aria-label="Navigate to a random film"
+        title="Random film"
+      >
+        🎲 Random
+      </button>
+      <button
+        type="button"
+        class="catalog__export"
+        (click)="onExportCatalogJson()"
+        aria-label="Export currently listed films to a JSON file"
+      >
+        Export to JSON
+      </button>
+    </div>
+  </div>
+
+  <p class="catalog__count" aria-live="polite" aria-atomic="true">{{ filmsCountText() }}</p>
+
+  @if (!catalogContentReady()) {
+    <div
+      class="catalog__grid catalog__grid--skeleton"
+      aria-busy="true"
+      aria-label="Loading film catalog"
+    >
+      @for (slot of skeletonSlots; track slot) {
+        <div class="catalog__skeleton-card">
+          <div class="catalog__skeleton-shimmer catalog__skeleton-poster"></div>
+          <div class="catalog__skeleton-body">
+            <div class="catalog__skeleton-shimmer catalog__skeleton-line catalog__skeleton-line--title"></div>
+            <div class="catalog__skeleton-shimmer catalog__skeleton-line catalog__skeleton-line--meta"></div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="catalog__grid" role="list">
+      @for (film of displayedFilms(); track film.id) {
+        <app-film-card [film]="film" (favoriteToggled)="onFavoriteToggled($event)" />
+      } @empty {
+        <div class="catalog__empty-state">
+          <svg
+            class="catalog__empty-illustration"
+            viewBox="0 0 200 140"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <rect
+              x="24"
+              y="20"
+              width="92"
+              height="100"
+              rx="6"
+              stroke="currentColor"
+              stroke-width="2"
+              opacity="0.35"
+            />
+            <rect x="36" y="36" width="68" height="48" rx="4" class="catalog__empty-svg-fill" opacity="0.2" />
+            <path
+              d="M128 32h48a6 6 0 0 1 6 6v64a6 6 0 0 1-6 6h-48a6 6 0 0 1-6-6V38a6 6 0 0 1 6-6Z"
+              stroke="currentColor"
+              stroke-width="2"
+              opacity="0.35"
+            />
+            <circle cx="148" cy="52" r="10" class="catalog__empty-svg-fill" opacity="0.25" />
+            <path
+              d="M134 88h40M134 100h28"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              opacity="0.35"
+            />
+            <circle cx="100" cy="118" r="5" fill="currentColor" opacity="0.45" />
+          </svg>
+          <h2 class="catalog__empty-title">Nothing found</h2>
+          <p class="catalog__empty-hint">
+            @if (hasActiveFilters()) {
+              No films match your search, genre, or sort. Try resetting below.
+            } @else {
+              The catalog is empty.
+            }
+          </p>
+          @if (hasActiveFilters()) {
+            <button type="button" class="catalog__empty-reset" (click)="onClearFilters()">
+              Reset filters
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+</section>
